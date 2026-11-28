@@ -55,7 +55,10 @@ def structure(orig, new, idx):
     ck("champs (sommaire, renvois, numéros de page)", ins(ro), ins(rn))
     ck("signets", sorted(b.get(W + "name") for b in ro.iter(W + "bookmarkStart")), sorted(b.get(W + "name") for b in rn.iter(W + "bookmarkStart")))
     ck("sauts de page", sum(b.get(W + "type") == "page" for b in ro.iter(W + "br")), sum(b.get(W + "type") == "page" for b in rn.iter(W + "br")))
-    tb = lambda r: [T(p) for t in r.iter(W + "tbl") for p in t.iter(W + "p")]
+    def T2(p):                                     # le numéro d'un renvoi de page peut changer
+        isref = any("PAGEREF" in (x.text or "") for x in p.iter(W + "instrText"))
+        return re.sub(r"\d+$", "", T(p)) if isref else T(p)
+    tb = lambda r: [T2(p) for t in r.iter(W + "tbl") for p in t.iter(W + "p")]
     ck("tableaux", tb(ro), tb(rn))
     ck("images", len(list(ro.iter(W + "drawing"))), len(list(rn.iter(W + "drawing"))))
     autres = [f for f in zo.namelist() if f.startswith("word/") and f.endswith(".xml") and f != "word/document.xml"]

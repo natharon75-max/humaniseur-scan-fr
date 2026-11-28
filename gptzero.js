@@ -32,8 +32,12 @@ window.HS = (() => {
     e.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   }
   // Colle le bloc k du lot `name` puis lance le scan (≈ 12 s).
+  // Crédits restants affichés par GPTZero (ex. « 12K/300K »), ou null s'ils ne sont pas affichés.
+  function credits() { const m = document.body.innerText.match(/([\d.,]+K?)\s*\/\s*([\d.,]+K?)\s*credits left/i); return m ? m[1] + '/' + m[2] : null; }
   async function go(name, k) {
     const T = get('data')[name][k];
+    if (!ed()) { const n = [...document.querySelectorAll('button,a,div')].find(b => b.innerText && b.innerText.trim() === 'New Scan'); if (n) { n.click(); await sleep(3000); } }
+    const c = credits(); if (c && /^0\b/.test(c)) return 'quota GPTZero épuisé (' + c + ')';
     await paste(T); await sleep(10000);
     const len = (ed().innerText || '').length;
     if (Math.abs(len - T.length) > T.length * 0.03 + 50) return 'collage incorrect : ' + len + ' caractères au lieu de ' + T.length;
@@ -78,6 +82,6 @@ window.HS = (() => {
     return out.join(';');
   }
   const reset = () => { ['res', 'exp'].forEach(k => SS.removeItem('hs_' + k)); return 'ok'; };
-  return { load, put, go, res, scores, flags, reset, ready: () => !!ed() };
+  return { load, put, go, res, scores, flags, reset, credits, ready: () => !!ed() };
 })();
 'HS prêt';

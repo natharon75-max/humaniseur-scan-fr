@@ -6,6 +6,7 @@
   hs.py bench    TRAVAIL/                   prépare le banc d'essai (variantes)
   hs.py payload  TRAVAIL/ [--repo DIR]      chiffre les blocs, les publie sur GitHub
   hs.py finalize TRAVAIL/ [--flags F]       vérifie, met à jour le sommaire, surligne
+  hs.py clean    TRAVAIL/ --repo DIR        vide la branche de transfert
 Toutes les sorties sont courtes : seules les lignes utiles s'affichent."""
 import sys, os, json, re, shutil, base64, subprocess, argparse, secrets, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -110,6 +111,15 @@ def cmd_payload(a):
     print(f"URL https://raw.githubusercontent.com/{m.group(1)}/{m.group(2)}/{sha}/data.json")
     print("CLE", k64)
 
+def cmd_clean(a):
+    """Écrase la branche hs-transfert par un fichier vide (la suppression n'est pas toujours permise)."""
+    r = a.repo; remote = subprocess.run(["git", "-C", r, "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
+    tmp = os.path.join(a.work, "transfert_git"); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+    g = lambda *c: subprocess.run(["git", "-C", tmp, *c], capture_output=True, text=True)
+    g("init", "-q"); g("checkout", "-q", "-b", "hs-transfert"); open(os.path.join(tmp, "data.json"), "w").write("{}")
+    g("add", "data.json"); g("-c", "user.name=hs", "-c", "user.email=hs@localhost", "commit", "-qm", "vide"); g("remote", "add", "origin", remote)
+    p = g("push", "-qf", "origin", "hs-transfert"); print("Branche de transfert vidée" if not p.returncode else "Échec : " + p.stderr[-200:])
+
 def cmd_finalize(a):
     st = state(a.work); nom = st["nom"]; out = os.path.join(a.work, "livrables"); os.makedirs(out, exist_ok=True)
     orig = os.path.join(a.work, "orig.docx"); propre = os.path.join(out, f"{nom}_humanise.docx")
@@ -144,5 +154,6 @@ if __name__ == "__main__":
     x = S.add_parser("split"); x.add_argument("work"); x.add_argument("--rules", default="")
     x = S.add_parser("bench"); x.add_argument("work")
     x = S.add_parser("payload"); x.add_argument("work"); x.add_argument("--repo")
+    x = S.add_parser("clean"); x.add_argument("work"); x.add_argument("--repo", required=True)
     x = S.add_parser("finalize"); x.add_argument("work"); x.add_argument("--flags"); x.add_argument("--no-toc", action="store_true")
     a = P.parse_args(); globals()["cmd_" + a.c](a)

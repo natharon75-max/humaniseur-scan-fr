@@ -45,19 +45,19 @@ python3 /tmp/hs/hs.py split /tmp/hsw
 Si l'option *Sans scan* a été choisie, passer à l'étape 5 sans `--flags`.
 
 1. **Envoi** :
-   - *GitHub* : attacher le dépôt choisi avec `add_repo` (accès push), le cloner, puis
+   - *GitHub* : attacher le dépôt public choisi avec `add_repo` (accès push), le cloner, puis
      `python3 /tmp/hs/hs.py payload /tmp/hsw --repo <clone>` → affiche `URL` et `CLE`.
-   - *Collage direct* : `python3 -c "import json;print(json.dumps(json.load(open('/tmp/hsw/state.json'))['chunks']['s'],ensure_ascii=False))"`, puis passer ce tableau à `HS.put('s', [...])`.
+   - *Collage direct* : `python3 -c "import json;print(json.dumps(json.load(open('/tmp/hsw/state.json'))['chunks']['s'],ensure_ascii=False))"`, puis passer ce tableau à `HS.put('s', [...])` à la place de `HS.load`.
 2. Ouvrir `https://app.gptzero.me` dans le navigateur intégré. Si la page demande une connexion, demander à l'utilisateur de se connecter (ne jamais saisir de mot de passe), puis continuer.
-3. Charger l'aide, puis le texte, en un appel JavaScript :
+3. Charger l'aide (toujours par le SHA du dernier commit : le cache de `raw.githubusercontent.com` sert sinon une ancienne version), puis le texte, en un appel JavaScript :
    ```js
-   if(!window.HS) eval(await (await fetch('https://raw.githubusercontent.com/natharon75-max/humaniseur-scan-fr/main/gptzero.js?'+Date.now())).text());
-   await HS.load('<URL>','<CLE>')
+   if(!window.HS){const R='natharon75-max/humaniseur-scan-fr',s=(await (await fetch(`https://api.github.com/repos/${R}/commits/main`)).json()).sha;eval(await (await fetch(`https://raw.githubusercontent.com/${R}/${s}/gptzero.js`)).text())}
+   [await HS.load('<URL>','<CLE>'), HS.credits()]
    ```
-   Après toute navigation de la page (un premier scan crée un document et change l'URL), refaire seulement la première ligne : le texte reste en mémoire de session.
-4. Pour chaque bloc k (0, 1, …) : `await HS.go('s',k)` (≈ 12 s), puis `await HS.res()` jusqu'à obtenir `[lot, k, %IA, longueur]` (rappeler si `'attente'`). Un appel JavaScript est coupé à 45 s : ne jamais attendre plus de 38 s dans un même appel.
+   `HS.credits()` donne les crédits restants (« 12K/300K ») : un scan consomme à peu près un crédit par mot. S'ils ne suffisent pas pour tous les blocs, le dire à l'utilisateur et scanner ce qui peut l'être. Après toute navigation de la page, refaire seulement la première ligne : le texte reste en mémoire de session.
+4. Pour chaque bloc k (0, 1, …) : `await HS.go('s',k)` (≈ 13 s ; ouvre seul un « New Scan » si besoin), puis `await HS.res()` jusqu'à obtenir `[lot, k, %IA, longueur]` (rappeler si `'attente'`). Si `go` renvoie `collage incorrect` ou `quota épuisé`, s'arrêter et le dire. Un appel JavaScript est coupé à 45 s : ne jamais attendre plus de 38 s dans un même appel. Le panneau du navigateur doit afficher l'onglet GPTZero : fermer les autres onglets ouverts par le skill.
 5. Score global = moyenne des %IA pondérée par la longueur des blocs.
-6. `HS.flags('s')` renvoie les phrases ≥ 50 % sous forme compacte (`hash,longueur,prob,hash;…`) : l'écrire tel quel dans `/tmp/hsw/flags.txt`.
+6. `HS.flags('s')` renvoie les phrases ≥ 50 % sous forme compacte (`hash,longueur,prob,hash;…`, ≈ 3 Ko par bloc) : l'écrire tel quel dans `/tmp/hsw/flags.txt`.
 
 Un seul scan par bloc suffit : le découpage est déterministe, refaire un scan ne ferait que mesurer le bruit.
 
@@ -67,7 +67,7 @@ python3 /tmp/hs/hs.py finalize /tmp/hsw --flags /tmp/hsw/flags.txt
 ```
 Elle vérifie l'information et la structure, met à jour les numéros de page en cache (sommaire, table des illustrations, listes de sigles, renvois) d'après un rendu LibreOffice de l'original et du final, surligne, valide les fichiers et écrit `rapport.md`. Toute ligne `ÉCART` doit être expliquée à l'utilisateur : ne jamais livrer en la passant sous silence.
 
-Ensuite, avec l'option GitHub : `git -C <clone> push -q origin --delete hs-transfert`.
+Ensuite, avec l'option GitHub : `python3 /tmp/hs/hs.py clean /tmp/hsw --repo <clone>` (vide la branche de transfert ; sa suppression n'est pas toujours permise depuis la session).
 
 ## 6. Livraison
 Envoyer `/tmp/hsw/livrables/*_humanise.docx` et `*_surligne.docx`. Réponse courte :
@@ -96,6 +96,6 @@ Envoyer `/tmp/hsw/livrables/*_humanise.docx` et `*_surligne.docx`. Réponse cour
 | 4-5 | Méthode, Discussion | 93 → 83 % ; 87 → 88 % | La réécriture manuelle ne fait pas baisser un texte long |
 | 6 | Mémoire complet, découpage | Discussion 87 → 36 %, Méthode 87 → 47 % | Découper les phrases composées est le levier n° 1 ; les deux-points sont un marqueur fort |
 | 7 | Mémoire complet, découpage grammatical | ≈ 46 % sans aucun fragment | Contrôle spaCy du verbe principal et du sujet ; vérifications et sommaire automatisés |
-| 8 | Pipeline autonome | — | Plus aucune réécriture par le modèle ; texte transféré chiffré via GitHub ; un scan par bloc |
+| 8 | Pipeline autonome (test : bloc 1 sur 4, Introduction et début de Méthode) | 23,6 % | Plus aucune réécriture par le modèle ; texte transféré chiffré via GitHub (le presse-papiers est bloqué dans le navigateur intégré) ; un scan par bloc ; vérifications sans écart |
 
-Maintenance (dépôt) : `hs.py bench` prépare un extrait témoin et une variante par règle candidate (`EXTRA_RULES` dans `hs/splitter.py`) ; une règle qui fait gagner plus de 3 points sur deux scans passe dans `BASE_RULES`.
+Maintenance (dépôt) : `hs.py bench` prépare un extrait témoin de 30 000 caractères en deux variantes, `base` et `tout` (base + règles candidates de `EXTRA_RULES` dans `hs/splitter.py`). Scanner chacune deux fois ; si `tout` gagne plus de 3 points les deux fois, passer les candidates dans `BASE_RULES`. Non encore mesuré : les motifs candidats sont rares (8 découpes sur 30 000 caractères dans le mémoire de référence), l'effet attendu est probablement sous le bruit.
