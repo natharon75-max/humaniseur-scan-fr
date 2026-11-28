@@ -5,7 +5,8 @@ découpage grammatical des phrases composées, scan automatique dans le navigate
 de l'app Claude, vérification complète (chiffres, références, sigles, auteurs, mise en forme,
 sommaire, bibliographie) et document surligné des passages à réécrire soi-même.
 
-- `SKILL.md` : les instructions du skill (à ajouter dans Claude).
+- `SKILL.md` : le lanceur du skill (à ajouter dans Claude) ; il relit `INSTRUCTIONS.md` à chaque lancement.
+- `INSTRUCTIONS.md` : les instructions complètes, mises à jour pour tous dès qu'elles sont poussées.
 - `hs.py` : le pipeline (`prepare`, `split`, `payload`, `finalize`, `bench`).
 - `gptzero.js` : l'aide chargée dans la page GPTZero.
 
