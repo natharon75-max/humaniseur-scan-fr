@@ -63,27 +63,27 @@ def cmd_split(a):
     print(f"Découpes faites : {ok} | refusées (fragment évité) : {ko} | paragraphes modifiés : {n}")
 
 def cmd_bench(a):
-    """Extrait témoin (~10 000 caractères, riche en motifs) et une variante par règle candidate."""
+    """Extrait témoin (~30 000 caractères, le plus riche en motifs candidats) :
+    variante « base » et variante « tout » (base + toutes les règles candidates).
+    Scanner chaque variante deux fois ; adopter les candidates si « tout » gagne > 3 points."""
     st = state(a.work)
     unpack(os.path.join(a.work, "orig.docx"), os.path.join(a.work, "bench_src")); o = Doc(os.path.join(a.work, "bench_src"))
     texts = [o.text(o.ps[i]) for i in st["idx"]]
-    score = lambda t: sum(len(v[0].findall(t)) for v in splitter.EXTRA_RULES.values() if v[1])
+    cnt = lambda t: sum(len(v[0].findall(t)) for v in splitter.EXTRA_RULES.values() if v[1])
     best, start = -1, 0
     for k in range(len(texts)):
-        win, n, j = [], 0, k
-        while j < len(texts) and n < 10000: win.append(texts[j]); n += len(texts[j]); j += 1
-        s = sum(score(t) for t in win)
+        n, j, s = 0, k, 0
+        while j < len(texts) and n < 30000: s += cnt(texts[j]); n += len(texts[j]); j += 1
         if s > best: best, start = s, k
     win, n, j = [], 0, start
-    while j < len(texts) and n < 10000: win.append(texts[j]); n += len(texts[j]); j += 1
-    base = [splitter.S(t, rules_from("")) for t in win]
-    variants = {"base": "\n".join(base)}
-    for name, (pat, rep) in splitter.EXTRA_RULES.items():
-        if rep is None: continue
-        v = "\n".join(splitter.S(t, rules_from(name)) for t in win)
-        if v != variants["base"]: variants[name] = v
-    st["chunks"]["bench"] = list(variants.values()); st["bench_names"] = list(variants); state(a.work, st)
-    print("Variantes :", ", ".join(f"{k}={i}" for i, k in enumerate(variants)), f"| extrait de {n} caractères")
+    while j < len(texts) and n < 30000: win.append(texts[j]); n += len(texts[j]); j += 1
+    allx = "+".join(k for k, v in splitter.EXTRA_RULES.items() if v[1])
+    logb, logt = [], []
+    base = "\n".join(splitter.S(t, rules_from(""), logb) for t in win)
+    tout = "\n".join(splitter.S(t, rules_from(allx), logt) for t in win)
+    st["chunks"]["bench"] = [base, tout]; state(a.work, st)
+    extra = sum(1 for x in logt if x[1] and x[0] not in dict((r[0], 1) for r in splitter.BASE_RULES))
+    print(f"Extrait de {n} caractères | motifs candidats : {best} | découpes candidates faites : {extra} | bench 0 = base, 1 = tout")
 
 def cmd_payload(a):
     """Chiffre (AES-256-GCM) les blocs et, avec --repo, les publie sur la branche hs-transfert.

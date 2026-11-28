@@ -29,11 +29,14 @@ BASE_RULES = [
 ]
 # Règles candidates (banc d'essai). Ajoutées à RULES quand le journal les valide.
 EXTRA_RULES = {
-    "cequi":  (re.compile(r", ce qui "),            lambda m: ". Cela "),
-    "alors":  (re.compile(r", alors qu(e |')"),     None),  # interdit : change le sens (gardé pour mémoire)
-    "donc":   (re.compile(r", (?:et )?donc "),       lambda m: ". Donc, "),
-    "tandis": (re.compile(r", tandis qu(?:e |')"),   lambda m: ". En revanche, "),
-    "si_bien":(re.compile(r", si bien qu(?:e |')"),  lambda m: ". Si bien qu" + ("e " if m.group(0).endswith("e ") else "'")),
+    "cequi":   (re.compile(r", ce qui "),                    lambda m: ". Cela "),
+    "donc":    (re.compile(r", (?:et )?donc "),               lambda m: ". Donc, "),
+    "tandis":  (re.compile(r", tandis qu(?:e |')"),           lambda m: ". En revanche, " + ("" if m.group(0).endswith("e ") else "")),
+    "or":      (re.compile(r", or "),                         lambda m: ". Or, "),
+    "cad":     (re.compile(r", c'est-à-dire qu(?:e |')"),     lambda m: ". Autrement dit, "),
+    "desorte": (re.compile(r", (?:de sorte|si bien|de telle sorte) qu(?:e |')"), lambda m: ". De ce fait, "),
+    "puis":    (re.compile(r", puis (?=(?:" + DET + r")\b)"), lambda m: ". Ensuite, "),
+    "alors":   (re.compile(r", alors qu(?:e |')"),            None),  # interdit : change le sens
 }
 ABBR = r"(?<!\bal)(?<!\bp)(?<!\bcf)(?<!\bex)(?<!\bvs)(?<!\bfig)(?<!\bréf)"
 SENT_END = re.compile(ABBR + r"[.!?»](?=\s+[A-ZÀ-ÝÉ«*(\[]|\s*$)")
@@ -92,7 +95,8 @@ def S(text, rules=None, log=None):
             L = _left(text, m.start())
             k = m.end() - (len(m.group(1)) if m.lastindex else 0)
             R = _right(text, k)
-            ok = left_ok(L) and main_clause(R)
+            Rv = R if m.lastindex else rep(m)[2:] + R      # la phrase de droite telle qu'elle sera écrite
+            ok = left_ok(L) and main_clause(Rv)
             out.append(text[pos:m.start()]); out.append(rep(m) if ok else m.group(0)); pos = m.end()
             if log is not None: log.append((name, ok, L[-40:], R[:60]))
         out.append(text[pos:]); text = "".join(out)
