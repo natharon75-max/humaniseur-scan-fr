@@ -25,7 +25,7 @@ Gains mesurés (mémoire de 100 pages) : Discussion 87 → 36 %, Méthode 87 →
 Si aucun .docx n'est joint, le demander. Puis **un seul** AskUserQuestion, et plus aucune question ensuite (sauf blocage : connexion GPTZero, quota) :
 - **Seuil visé** : 45 % (recommandé) / 30 % / 60 %.
 - **Envoi du texte à GPTZero** :
-  - *Chiffré via GitHub (recommandé, 0 token)* : nécessite un dépôt GitHub **public** de l'utilisateur (n'importe lequel), attaché à la session avec droit d'écriture. Le texte y est déposé chiffré (AES-256), sur une branche `hs-transfert` supprimée à la fin ; la clé ne quitte jamais la conversation.
+  - *Chiffré via GitHub (recommandé, 0 token)* : nécessite un dépôt GitHub **public** de l'utilisateur (n'importe lequel), attaché à la session avec droit d'écriture. Le texte y est déposé chiffré (AES-256), sur une branche `hs-transfert` vidée à la fin ; la clé ne quitte jamais la conversation.
   - *Collage direct* : sans GitHub, mais coûte environ 1 token pour 3 à 4 caractères de texte.
   - *Sans scan* : découpage et vérifications seulement, pas de surlignage.
 
