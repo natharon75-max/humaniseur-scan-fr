@@ -23,18 +23,20 @@ window.HS = (() => {
   // Repli sans GitHub : le texte est passé directement (coûte des tokens).
   function put(name, chunks) { const d = get('data') || {}; d[name] = chunks; set('data', d); return chunks.length; }
 
-  function paste(T) {
-    const e = ed(); if (!e) throw 'éditeur GPTZero introuvable : ouvrir app.gptzero.me';
-    e.focus(); const s = getSelection(), r = document.createRange();
-    r.selectNodeContents(e); s.removeAllRanges(); s.addRange(r);
+  async function paste(T) {
+    const e = ed(); if (!e) throw 'éditeur GPTZero introuvable : cliquer sur New Scan';
+    const sel = () => { e.focus(); const s = getSelection(), r = document.createRange(); r.selectNodeContents(e); s.removeAllRanges(); s.addRange(r); };
+    sel(); await sleep(150); document.execCommand('delete'); await sleep(300);
+    sel(); await sleep(150);
     const dt = new DataTransfer(); dt.setData('text/plain', T);
     e.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   }
   // Colle le bloc k du lot `name` puis lance le scan (≈ 12 s).
   async function go(name, k) {
     const T = get('data')[name][k];
-    paste(T); await sleep(10000);
+    await paste(T); await sleep(10000);
     const len = (ed().innerText || '').length;
+    if (Math.abs(len - T.length) > T.length * 0.03 + 50) return 'collage incorrect : ' + len + ' caractères au lieu de ' + T.length;
     const b = [...document.querySelectorAll('button')].find(b => ['Scan', 'Re-scan', 'Analyser', 'Analyser à nouveau'].includes(b.innerText.trim()));
     if (!b) return 'bouton Scan introuvable';
     set('exp', { p: N(T.slice(0, 200)).slice(0, 60), t: Date.now(), name, k });
