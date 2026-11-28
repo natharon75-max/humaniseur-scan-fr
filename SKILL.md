@@ -82,12 +82,23 @@ Envoyer `/tmp/hsw/livrables/*_humanise.docx` et `*_surligne.docx`. Réponse cour
 - Réduire la police, les marges ou les interlignes pour compenser la pagination.
 - Saisir un mot de passe, contourner un CAPTCHA ou une limite d'usage de GPTZero.
 
-## Annexe A. Conseils de réécriture pour l'auteur (ce qui a fait passer des pages de 1,00 à < 0,1)
-- Supprimer la phrase-maxime de fin de paragraphe (« Ce qui stabilise le dos appuie aussi sur le périnée. »).
-- Casser les triades et les annonces chiffrées (« Trois raisons… D'abord… Ensuite… Enfin… »).
-- Voix d'auteur : « on » pour les gestes et les mesures, « nous » pour les choix du travail.
-- Une étude par phrase, chiffres secondaires entre parenthèses.
-- Garder les références [n] : les retirer fait monter le score.
+## Annexe A. Guide de réécriture pour l'auteur (à joindre au conseil de livraison)
+Ces corrections ont fait passer des pages de 1,00 à moins de 0,1 (cycles 1 à 5). Le détecteur réagit à la **structure** des phrases, pas aux mots : changer seulement le vocabulaire ne suffit jamais. Réécrire des paragraphes entiers des pages rouges, et ne pas toucher aux phrases non surlignées (réécrire tout le texte fait remonter le score).
+
+| Motif signalé | Exemple | Correction validée |
+|---|---|---|
+| Phrase-maxime de fin de paragraphe (5 scans sur 5) | « Ce qui stabilise le dos appuie aussi sur le périnée. » | La supprimer ; si elle porte un argument, la placer en tête du paragraphe, avec sa source |
+| Chaîne causale en trois temps | « X : on fait A, B monte, et C se produit [n]. » | L'ancrer dans un moment (« Pendant ce blocage, … ») avec un sujet différent par proposition |
+| Définition en apposition au milieu | « Le plancher pelvien, c'est-à-dire…, reçoit… » | Phrase courte, verbe tôt, définition en fin de phrase |
+| Synthèse qui oppose deux positions | « … écartent X, Y et Z, sans préciser…, alors que… » | Verbe précis, terme technique, contraste dans une phrase à part |
+| Auto-limitation en trois temps | « Ils viennent de…, ils décrivent…, et je les ai… » | Complément en tête repris par « je » ; « …j'en suis conscient. » |
+| Connecteur oral en tête de phrase | « Le problème, c'est que… », « Évidemment, … » | Connecteur dans la phrase (« n'a toutefois pas… ») ou supprimé |
+| Antithèse symétrique au point-virgule | « Au repos, il… ; à l'effort, il… » | Deux phrases indépendantes, sujet nommé dans chacune |
+| Paragraphe de chiffres enchaînés | cinq études dans une phrase | Une étude par phrase, chiffres secondaires entre parenthèses, conclusion à part |
+| Triades et annonces chiffrées | « Trois raisons… D'abord… Ensuite… Enfin… » | Les casser ; intertitres en trois éléments à reformuler |
+| Définition de manuel | « X désigne… », « X consiste en… » | « Par X, on entend… », « X, c'est… » |
+
+Voix d'auteur : « on » pour les gestes et les mesures, « nous » pour les choix du travail. Phrases restées humaines : première personne située (« Je pratique la force athlétique depuis six ans. »), données sourcées isolées (« chez 31 hommes, … [7] »), suites de phrases courtes avec sujet repris par un pronom. Garder les références [n] : les retirer fait monter le score.
 
 ## Annexe B. Journal (enrichi à chaque cycle)
 | Cycle | Texte | Score | Enseignement |
